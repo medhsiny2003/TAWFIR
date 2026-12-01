@@ -1,0 +1,8 @@
+{
+  "ENS": {"base_flow_lpm": 0.12, "peaks": [{"start": 8, "end": 12, "flow_lpm": 8.0}, {"start": 14, "end": 17, "flow_lpm": 5.5}]},
+  "EST_CASA": {"base_flow_lpm": 0.15, "peaks": [{"start": 8, "end": 12, "flow_lpm": 9.0}, {"start": 13, "end": 18, "flow_lpm": 7.0}]},
+  "ENSEM": {"base_flow_lpm": 0.18, "peaks": [{"start": 7, "end": 12, "flow_lpm": 10.0}, {"start": 14, "end": 19, "flow_lpm": 8.0}]},
+  "EHTP": {"base_flow_lpm": 0.16, "peaks": [{"start": 8, "end": 13, "flow_lpm": 8.5}, {"start": 14, "end": 18, "flow_lpm": 6.5}]},
+  "FS_AIN_CHOCK": {"base_flow_lpm": 0.22, "peaks": [{"start": 8, "end": 12, "flow_lpm": 14.0}, {"start": 12, "end": 14, "flow_lpm": 18.0}, {"start": 15, "end": 18, "flow_lpm": 12.0}]},
+  "FSJES_AIN_CHOCK": {"base_flow_lpm": 0.2, "peaks": [{"start": 8, "end": 12, "flow_lpm": 11.0}, {"start": 14, "end": 18, "flow_lpm": 9.0}]}
+}
