@@ -1,8 +1,8 @@
 {
-  "ENS": {"base_flow_lpm": 0.12, "peaks": [{"start": 8, "end": 12, "flow_lpm": 8.0}, {"start": 14, "end": 17, "flow_lpm": 5.5}]},
-  "EST_CASA": {"base_flow_lpm": 0.15, "peaks": [{"start": 8, "end": 12, "flow_lpm": 9.0}, {"start": 13, "end": 18, "flow_lpm": 7.0}]},
-  "ENSEM": {"base_flow_lpm": 0.18, "peaks": [{"start": 7, "end": 12, "flow_lpm": 10.0}, {"start": 14, "end": 19, "flow_lpm": 8.0}]},
-  "EHTP": {"base_flow_lpm": 0.16, "peaks": [{"start": 8, "end": 13, "flow_lpm": 8.5}, {"start": 14, "end": 18, "flow_lpm": 6.5}]},
-  "FS_AIN_CHOCK": {"base_flow_lpm": 0.22, "peaks": [{"start": 8, "end": 12, "flow_lpm": 14.0}, {"start": 12, "end": 14, "flow_lpm": 18.0}, {"start": 15, "end": 18, "flow_lpm": 12.0}]},
-  "FSJES_AIN_CHOCK": {"base_flow_lpm": 0.2, "peaks": [{"start": 8, "end": 12, "flow_lpm": 11.0}, {"start": 14, "end": 18, "flow_lpm": 9.0}]}
+  "ENS": {"name": "École Normale Supérieure", "students": 1000, "area_m2": 15000, "expected_liters_day": 35000, "base_flow_lpm": 0.12, "peaks": [{"start": 8, "end": 12, "flow_lpm": 7.0}, {"start": 14, "end": 17, "flow_lpm": 5.0}]},
+  "EST_CASA": {"name": "EST Casablanca", "students": 1500, "area_m2": 20000, "expected_liters_day": 52500, "base_flow_lpm": 0.16, "peaks": [{"start": 8, "end": 12, "flow_lpm": 10.0}, {"start": 13, "end": 18, "flow_lpm": 8.0}]},
+  "ENSEM": {"name": "ENSEM Casablanca", "students": 1200, "area_m2": 18000, "expected_liters_day": 42000, "base_flow_lpm": 0.14, "peaks": [{"start": 7, "end": 12, "flow_lpm": 9.0}, {"start": 14, "end": 19, "flow_lpm": 7.0}]},
+  "EHTP": {"name": "École Hassania des Travaux Publics", "students": 800, "area_m2": 12000, "expected_liters_day": 28000, "base_flow_lpm": 0.08, "peaks": [{"start": 8, "end": 13, "flow_lpm": 5.5}, {"start": 14, "end": 18, "flow_lpm": 4.0}]},
+  "FS_AIN_CHOCK": {"name": "Faculté des Sciences Aïn Chock", "students": 4000, "area_m2": 30000, "expected_liters_day": 140000, "base_flow_lpm": 0.38, "peaks": [{"start": 8, "end": 12, "flow_lpm": 24.0}, {"start": 12, "end": 14, "flow_lpm": 30.0}, {"start": 15, "end": 18, "flow_lpm": 20.0}]},
+  "FSJES_AIN_CHOCK": {"name": "FSJES Aïn Chock", "students": 3500, "area_m2": 25000, "expected_liters_day": 122500, "base_flow_lpm": 0.32, "peaks": [{"start": 8, "end": 12, "flow_lpm": 19.0}, {"start": 14, "end": 18, "flow_lpm": 16.0}]}
 }

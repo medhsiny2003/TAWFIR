@@ -28,12 +28,14 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 SITES = ("ENS", "EST_CASA", "ENSEM", "EHTP", "FS_AIN_CHOCK", "FSJES_AIN_CHOCK")
 MODELS_DIR = Path(__file__).with_name("models")
+PROFILES_PATH = Path(__file__).resolve().parents[1] / "01_simulator" / "profiles.json"
 MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 INFLUX_HOST = os.getenv("INFLUXDB_HOST", "http://localhost:8086")
 INFLUX_TOKEN = os.getenv("INFLUXDB_TOKEN", "tawfir-dev-token")
 INFLUX_ORG = os.getenv("INFLUXDB_ORG", "tawfir")
 INFLUX_BUCKET = os.getenv("INFLUXDB_BUCKET", "tawfir_metrics")
+SITE_METADATA: dict[str, dict[str, Any]] = json.loads(PROFILES_PATH.read_text(encoding="utf-8"))
 
 
 class TelemetryService:
@@ -178,6 +180,37 @@ def test_historical(site_id: str) -> dict[str, Any]:
     observations = historical_measurements(site_id)
     anomalies = [result for row in observations if (result := service.analyse(site_id, row))]
     return {"site_id": site_id, "period_hours": 24, "samples_analysed": len(observations), "anomalies": anomalies, "status": "anomaly_detected" if anomalies else "clear"}
+
+
+def sustainability_score(site_id: str) -> dict[str, Any]:
+    """Score a site on efficiency (40), leak handling (40) and loss rate (20)."""
+    metadata = SITE_METADATA[site_id]
+    samples = historical_measurements(site_id)
+    avg_flow = float(np.mean([float(row["flow_lpm"]) for row in samples])) if samples else float(service.sites[site_id]["flow_lpm"])
+    estimated_liters_day = avg_flow * 1_440
+    expected_liters_day = float(metadata["expected_liters_day"])
+    consumption_ratio = estimated_liters_day / expected_liters_day if expected_liters_day else 1.0
+    efficiency = round(max(0, min(40, 40 * (1.15 - consumption_ratio) / 0.4)), 1)
+    open_alerts = sum(1 for alert in service.alerts if alert["site_id"] == site_id)
+    leak_management = round(max(0, 40 - open_alerts * 5), 1)
+    leak_samples = [row for row in samples if service.analyse(site_id, row)]
+    loss_rate = len(leak_samples) / len(samples) if samples else 0.0
+    loss_control = round(max(0, 20 * (1 - min(loss_rate, 1))), 1)
+    total = round(efficiency + leak_management + loss_control, 1)
+    return {"site_id": site_id, "name": metadata["name"], "students": metadata["students"], "area_m2": metadata["area_m2"], "expected_liters_day": expected_liters_day, "estimated_liters_day": round(estimated_liters_day, 1), "consumption_ratio": round(consumption_ratio, 3), "open_alerts": open_alerts, "loss_rate": round(loss_rate * 100, 2), "score": total, "breakdown": {"efficiency": efficiency, "leak_management": leak_management, "loss_control": loss_control}}
+
+
+@app.get("/api/leaderboard")
+def leaderboard() -> list[dict[str, Any]]:
+    rows = sorted((sustainability_score(site_id) for site_id in SITES), key=lambda row: row["score"], reverse=True)
+    return [{**row, "rank": index + 1} for index, row in enumerate(rows)]
+
+
+@app.get("/api/sites/{site_id}/overview")
+def site_overview(site_id: str) -> dict[str, Any]:
+    if site_id not in SITES:
+        raise HTTPException(status_code=404, detail="Unknown site")
+    return {"telemetry": service.sites[site_id], "governance": sustainability_score(site_id)}
 
 
 @app.get("/api/stream")
