@@ -2,6 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 title TAWFIR - Demarrage complet
 set "ROOT=%~dp0"
+set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
 cd /d "%ROOT%"
 
 echo.
@@ -74,8 +75,13 @@ start "TAWFIR - Frontend local" cmd.exe /k "cd /d ""%ROOT%\04_frontend"" ^&^& np
 
 where ngrok >nul 2>&1
 if not errorlevel 1 (
-  start "TAWFIR - Tunnel Ngrok API" cmd.exe /k "ngrok http 8000"
-  echo [NGROK] Une fenetre Ngrok est ouverte. Copiez son URL HTTPS dans le dashboard Vercel.
+  ngrok config check >nul 2>&1
+  if errorlevel 1 (
+    echo [NGROK] Installe mais non configure. Double-cliquez sur configure_ngrok.bat une fois.
+  ) else (
+    start "TAWFIR - Tunnel Ngrok API" cmd.exe /k "ngrok http 8000"
+    echo [NGROK] Une fenetre Ngrok est ouverte. Copiez son URL HTTPS dans le dashboard Vercel.
+  )
 ) else (
   echo [INFO] Ngrok non trouve : le site Vercel ne recevra pas les donnees avant son installation.
   echo Installez Ngrok puis relancez ce fichier pour ouvrir le tunnel automatiquement.
