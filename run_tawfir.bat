@@ -1,5 +1,10 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
+if /I not "%~1"=="--run" (
+  start "TAWFIR - Console de lancement" "%ComSpec%" /k call "%~f0" --run
+  exit /b
+)
+shift
 title TAWFIR - Demarrage complet
 set "ROOT=%~dp0"
 set "PATH=%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
@@ -22,7 +27,7 @@ if errorlevel 1 (
   if exist "%ProgramFiles%\Docker\Docker\Docker Desktop.exe" (
     echo [INFO] Docker Desktop est en cours de demarrage...
     start "Docker Desktop" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
-    echo Attente de Docker (maximum 90 secondes)...
+    echo Attente de Docker ^(maximum 90 secondes^)...
     for /L %%I in (1,1,18) do (
       timeout /t 5 /nobreak >nul
       "%DOCKER_EXE%" version >nul 2>&1 && goto :docker_ready
