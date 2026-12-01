@@ -1,0 +1,4 @@
+"use client";
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+export type Point = { time: string; flow: number };
+export function FlowChart({ data }: { data: Point[] }) { return <section className="rounded-xl border border-slate-800 bg-tawfir-card p-5"><div className="mb-5"><h2 className="font-semibold">Débit en temps réel</h2><p className="technical text-xs text-slate-500">Les 60 dernières mesures</p></div><div className="h-72"><ResponsiveContainer width="100%" height="100%"><LineChart data={data}><XAxis dataKey="time" stroke="#6e7681" fontSize={11} tickLine={false} axisLine={false}/><YAxis stroke="#6e7681" fontSize={11} tickLine={false} axisLine={false}/><Tooltip contentStyle={{ background: "#0d1117", border: "1px solid #30363d" }} /><Line type="monotone" dataKey="flow" stroke="#1890FF" strokeWidth={2.5} dot={false} isAnimationActive /></LineChart></ResponsiveContainer></div></section>; }

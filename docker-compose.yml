@@ -1,0 +1,23 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./02_infrastructure/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+  influxdb:
+    image: influxdb:3.0-alpine
+    ports:
+      - "8086:8086"
+    environment:
+      INFLUXDB3_AUTH_TOKEN: ${INFLUXDB_TOKEN:-tawfir-dev-token}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-tawfir}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-tawfir_metrics}
+    volumes:
+      - influxdb_data:/var/lib/influxdb3
+
+volumes:
+  mosquitto_data:
+  influxdb_data:

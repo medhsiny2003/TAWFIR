@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0d1117; color: #e6edf3; font-family: var(--font-inter), Arial, sans-serif; }
+.technical { font-family: var(--font-mono), monospace; }
+@keyframes pulse-alert { 50% { opacity: .35; box-shadow: 0 0 18px #f85149; } }
+.pulse-alert { animation: pulse-alert 1s ease-in-out infinite; }
