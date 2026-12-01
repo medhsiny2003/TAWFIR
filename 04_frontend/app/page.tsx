@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, Droplets, Gauge, School } from "lucide-react";
+import { AlertTriangle, Download, Droplets, Gauge, School } from "lucide-react";
 import { AlertFeed } from "@/components/alert-feed";
 import { FlowChart, type Point } from "@/components/flow-chart";
 import { Leaderboard } from "@/components/leaderboard";
@@ -33,6 +33,7 @@ export default function TAWFIR() {
   const [view, setView] = useState<"home" | "monitor">("home");
   const [selected, setSelected] = useState("ENS");
   const [menu, setMenu] = useState(false);
+  const [rangeHours, setRangeHours] = useState<6 | 12 | 24>(24);
   const selectSchool = (id: string) => {
     setSelected(id);
     setMenu(false);
@@ -55,6 +56,8 @@ export default function TAWFIR() {
           selected={selected}
           menu={menu}
           setMenu={setMenu}
+          rangeHours={rangeHours}
+          setRangeHours={setRangeHours}
           onSelect={selectSchool}
         />
       )}
@@ -75,7 +78,7 @@ function Header({ active, onNavigate }: { active: string; onNavigate: (view: "ho
           <NavButton active={active === "home"} onClick={() => onNavigate("home")}>Accueil</NavButton>
           <NavButton active={active === "monitor"} onClick={() => onNavigate("monitor")}>Supervision</NavButton>
         </nav>
-        <span className="rounded-full bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700">Prototype · données simulées</span>
+        <span className="hidden rounded-full bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700 sm:inline-flex">Prototype · données simulées</span>
       </div>
     </header>
   );
@@ -172,7 +175,7 @@ function KpiIcon({ name, alert }: { name: "water" | "alert" | "score" | "school"
   return <span className={`rounded-xl p-2.5 ${alert ? "bg-red-50" : "bg-sky-50"}`}><Icon className={`h-5 w-5 ${alert ? "text-red-600" : "text-sky-600"}`} aria-hidden="true" /></span>;
 }
 
-function Monitor({ monitor, selected, menu, setMenu, onSelect }: { monitor: ReturnType<typeof useDemoData>; selected: string; menu: boolean; setMenu: (open: boolean) => void; onSelect: (id: string) => void }) {
+function Monitor({ monitor, selected, menu, setMenu, rangeHours, setRangeHours, onSelect }: { monitor: ReturnType<typeof useDemoData>; selected: string; menu: boolean; setMenu: (open: boolean) => void; rangeHours: 6 | 12 | 24; setRangeHours: (value: 6 | 12 | 24) => void; onSelect: (id: string) => void }) {
   const school = SCHOOLS.find((item) => item.id === selected) ?? SCHOOLS[0];
   const site = monitor.sites[selected];
   const score = monitor.leaderboard.find((row) => row.site_id === selected);
@@ -183,6 +186,21 @@ function Monitor({ monitor, selected, menu, setMenu, onSelect }: { monitor: Retu
   const profile = monitor.leaderboard.find((row) => row.site_id === selected);
   const savingLitersDay = profile?.estimated_loss_liters_day ?? 0;
   const savingMadDay = profile?.potential_savings_mad_day ?? 0;
+  const visibleSeries = series.slice(-rangeHours);
+  const exportCsv = () => {
+    const rows = [["heure", "debit_l_min", "statut"], ...(monitor.history[selected] ?? []).map((point) => [
+      point.timestamp ?? "",
+      point.flow_lpm.toFixed(2),
+      point.status === "alert" ? "alerte_simulee" : "normal_simule",
+    ])];
+    const csv = rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(";")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `tawfir-${selected.toLowerCase()}-demo.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
   const siteCards = <div className="space-y-3">{SCHOOLS.map((item) => <SiteCard
     key={item.id}
     site={monitor.sites[item.id]}
@@ -202,10 +220,13 @@ function Monitor({ monitor, selected, menu, setMenu, onSelect }: { monitor: Retu
       {menu && <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl lg:hidden">{siteCards}</div>}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div><p className="text-xs font-black uppercase tracking-[.18em] text-sky-600">Fiche de supervision · prototype</p><h1 className="mt-2 text-3xl font-black">{school.name}</h1><p className="mt-2 text-sm text-slate-500">{school.students.toLocaleString("fr-FR")} étudiants · {school.area.toLocaleString("fr-FR")} m²</p></div>
-        <button onClick={() => void monitor.testHistorical(selected)} disabled={monitor.testing === selected} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1890FF] px-5 py-3 font-bold text-white shadow-md transition hover:bg-blue-700 disabled:opacity-60">
-          {monitor.testing === selected && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}
-          {monitor.testing === selected ? "Analyse…" : "Analyser les 24 h"}
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button onClick={exportCsv} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><Download className="h-4 w-4" aria-hidden="true" />Exporter CSV</button>
+          <button onClick={() => void monitor.testHistorical(selected)} disabled={monitor.testing === selected} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1890FF] px-5 py-3 font-bold text-white shadow-md transition hover:bg-blue-700 disabled:opacity-60">
+            {monitor.testing === selected && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />}
+            {monitor.testing === selected ? "Analyse…" : "Analyser les 24 h"}
+          </button>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -223,7 +244,7 @@ function Monitor({ monitor, selected, menu, setMenu, onSelect }: { monitor: Retu
       </div>}
 
       <div className="mt-6 grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <FlowChart data={series} />
+        <FlowChart data={visibleSeries} rangeHours={rangeHours} onRangeChange={setRangeHours} />
         <AlertFeed alerts={monitor.alerts.filter((alert) => alert.site_id === selected)} />
       </div>
       {score && <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
