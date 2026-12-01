@@ -14,10 +14,18 @@ const SCHOOLS = [
   { id: "ENS", name: "École Normale Supérieure", logo: "/brand/ENS-Casablanca.png", students: 1_000, area: 15_000 },
   { id: "EST_CASA", name: "EST Casablanca", logo: "/brand/OIP.webp", students: 1_500, area: 20_000 },
   { id: "ENSEM", name: "ENSEM Casablanca", logo: "/brand/ENSEM-270x300.png", students: 1_200, area: 18_000 },
-  { id: "EHTP", name: "École Hassania des TP", logo: "/brand/R.png", students: 800, area: 12_000 },
-  { id: "FS_AIN_CHOCK", name: "Faculté des Sciences Aïn Chock", logo: "/brand/logo-flsh-ain-chock-casablanca-0x100.png", students: 4_000, area: 30_000 },
-  { id: "FSJES_AIN_CHOCK", name: "FSJES Aïn Chock", logo: "/brand/uh2c.png", students: 3_500, area: 25_000 },
+  { id: "EHTP", name: "École Hassania des TP", logo: "/brand/OIP%20(2).webp", students: 800, area: 12_000 },
+  { id: "FS_AIN_CHOCK", name: "Faculté des Sciences Aïn Chock", logo: "/brand/uh2c.png", students: 4_000, area: 30_000 },
+  { id: "FSJES_AIN_CHOCK", name: "FSJES Aïn Chock", logo: "/brand/R.png", students: 3_500, area: 25_000 },
 ] as const;
+
+const EXTENSION_SCHOOLS = [
+  { name: "ENSET Mohammedia", subtitle: "École Normale Supérieure de l’Enseignement Technique", logo: "/brand/OIP%20(1).webp" },
+  { name: "FST Mohammedia", subtitle: "Faculté des Sciences et Techniques", logo: "/brand/OIP%20(3).webp" },
+  { name: "FSJES Mohammedia", subtitle: "Faculté des Sciences Juridiques, Économiques et Sociales", logo: "/brand/OIP%20(4).webp" },
+  { name: "FLSH Mohammedia", subtitle: "Faculté des Lettres et des Sciences Humaines", logo: "/brand/OIP%20(5).webp" },
+  { name: "ENCG Casablanca", subtitle: "École Nationale de Commerce et de Gestion", logo: "/brand/OIP%20(6).webp" },
+];
 
 const CAMPUS = [
   { name: "Campus Aïn Chock – Hay Hassani", detail: "Périmètre principal TAWFIR", icon: "⌂" },
@@ -144,7 +152,7 @@ function Home({ leaderboard, alerts, onSelect, onMonitor }: {
       <div className="mx-auto max-w-[1440px] px-5 sm:px-6">
         <p className="text-xs font-black uppercase tracking-[.18em] text-sky-600">Réseau à superviser</p>
         <h2 className="mt-3 text-3xl font-black">Établissements, campus et résidences</h2>
-        <p className="mt-3 max-w-3xl text-slate-500">Les six établissements ont une fiche de démonstration avec débit, historique, pertes estimées, indicateur financier et alertes. Les campus et la Cité Universitaire figurent au périmètre d’extension.</p>
+        <p className="mt-3 max-w-3xl text-slate-500">Les six établissements suivis ont une fiche de démonstration complète. Les écoles dont vous avez ajouté les logos sont également répertoriées; leurs données seront intégrées dès que leurs profils seront renseignés.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SCHOOLS.map((school) => <button key={school.id} onClick={() => onSelect(school.id)} className="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-md">
             <img src={school.logo} alt={`Logo ${school.name}`} className="h-12 w-28 object-contain object-left" />
@@ -152,6 +160,12 @@ function Home({ leaderboard, alerts, onSelect, onMonitor }: {
             <p className="mt-1 text-sm text-slate-500">{school.students.toLocaleString("fr-FR")} étudiants · {school.area.toLocaleString("fr-FR")} m²</p>
             <p className="mt-4 text-sm font-bold text-sky-600">Ouvrir la fiche →</p>
           </button>)}
+          {EXTENSION_SCHOOLS.map((school) => <article key={school.name} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div className="flex h-16 items-center"><img src={school.logo} alt={`Logo ${school.name}`} className="max-h-14 max-w-48 object-contain object-left" /></div>
+            <h3 className="mt-4 font-bold text-slate-800">{school.name}</h3>
+            <p className="mt-1 min-h-10 text-xs leading-5 text-slate-500">{school.subtitle}</p>
+            <span className="mt-3 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800">Données à calibrer</span>
+          </article>)}
           {CAMPUS.map((campus) => <article key={campus.name} className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5">
             <span className="text-2xl text-sky-600">{campus.icon}</span><h3 className="mt-4 font-bold">{campus.name}</h3>
             <p className="mt-1 text-sm text-slate-500">{campus.detail}</p><span className="mt-4 inline-block text-xs font-bold text-sky-600">Périmètre d’extension</span>
