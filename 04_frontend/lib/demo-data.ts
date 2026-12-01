@@ -20,6 +20,9 @@ const profiles: DemoProfile[] = [
   { id: "FSJES_AIN_CHOCK", flow: 27.2, students: 3_500, area: 25_000, loss: 6.4, hasLeak: false },
 ];
 
+export const DEMO_WATER_RATE_MAD_PER_M3 = 10;
+export const DEMO_TARGET_LITERS_PER_STUDENT_DAY = 15;
+
 const names: Record<string, string> = {
   ENS: "École Normale Supérieure",
   EST_CASA: "École Supérieure de Technologie Casablanca",
@@ -63,7 +66,7 @@ export const DEMO_HISTORY: Record<string, Site[]> = Object.fromEntries(
 function scoreBreakdown(profile: DemoProfile, litersPerDay: number): GovernanceRow["breakdown"] {
   // Target: 15 L per student per day; lower use scores better.
   const litersPerStudent = litersPerDay / profile.students;
-  const efficiency = Math.round(Math.max(0, Math.min(40, (15 - litersPerStudent) * 8)));
+  const efficiency = Math.round(Math.max(0, Math.min(40, (DEMO_TARGET_LITERS_PER_STUDENT_DAY - litersPerStudent) * 8)));
   const leakManagement = profile.hasLeak ? 35 : 40;
   const lossControl = Math.round(Math.max(0, 20 * (1 - profile.loss / 10)));
   return { efficiency, leak_management: leakManagement, loss_control: lossControl };
@@ -80,8 +83,10 @@ export const DEMO_LEADERBOARD: GovernanceRow[] = profiles
         name: names[profile.id],
         students: profile.students,
         area_m2: profile.area,
-        expected_liters_day: profile.students * 15,
+        expected_liters_day: profile.students * DEMO_TARGET_LITERS_PER_STUDENT_DAY,
         estimated_liters_day: litersPerDay,
+        estimated_loss_liters_day: Math.round(litersPerDay * profile.loss / 100),
+        potential_savings_mad_day: Math.round(litersPerDay * profile.loss / 100) / 1_000 * DEMO_WATER_RATE_MAD_PER_M3,
         loss_rate: profile.loss,
         open_alerts: profile.hasLeak ? 1 : 0,
         score: breakdown.efficiency + breakdown.leak_management + breakdown.loss_control,
