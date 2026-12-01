@@ -2,12 +2,11 @@ import { AlertTriangle, CheckCircle2, Clock3, Droplets } from "lucide-react";
 import type { Alert } from "@/hooks/useDemoData";
 
 const siteNames: Record<string, string> = {
+  FSJES_MOHAMMEDIA: "FSJES Mohammedia",
   ENS: "ENS",
   EST_CASA: "EST Casablanca",
   ENSEM: "ENSEM",
   EHTP: "EHTP",
-  FS_AIN_CHOCK: "Faculté des Sciences Aïn Chock",
-  FSJES_AIN_CHOCK: "FSJES Aïn Chock",
 };
 
 export function AlertFeed({ alerts }: { alerts: Alert[] }) {
