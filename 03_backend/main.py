@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import csv
+import io
 import json
 import logging
 import os
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 from collections import deque
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -19,7 +23,6 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from influxdb_client_3 import InfluxDBClient3
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -29,7 +32,8 @@ MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 INFLUX_HOST = os.getenv("INFLUXDB_HOST", "http://localhost:8086")
 INFLUX_TOKEN = os.getenv("INFLUXDB_TOKEN", "tawfir-dev-token")
-INFLUX_DATABASE = os.getenv("INFLUXDB_BUCKET", "tawfir_metrics")
+INFLUX_ORG = os.getenv("INFLUXDB_ORG", "tawfir")
+INFLUX_BUCKET = os.getenv("INFLUXDB_BUCKET", "tawfir_metrics")
 
 
 class TelemetryService:
@@ -154,12 +158,13 @@ def get_alerts() -> list[dict[str, Any]]:
 
 def historical_measurements(site_id: str) -> list[dict[str, Any]]:
     """Read 24-hour telemetry from InfluxDB, falling back to local process memory."""
-    query = f'''SELECT time, flow_lpm FROM water_flow WHERE site_id = '{site_id}' AND time >= now() - INTERVAL '24 hours' ORDER BY time ASC'''
+    query = f'''from(bucket: "{INFLUX_BUCKET}") |> range(start: -24h) |> filter(fn: (r) => r._measurement == "water_flow" and r.site_id == "{site_id}" and r._field == "flow_lpm") |> keep(columns: ["_time", "_value"])'''
     try:
-        client = InfluxDBClient3(host=INFLUX_HOST, token=INFLUX_TOKEN, database=INFLUX_DATABASE)
-        table = client.query(query=query, language="sql")
-        rows = table.to_pylist() if hasattr(table, "to_pylist") else []
-        return [{"site_id": site_id, "timestamp": str(row["time"]), "flow_lpm": row["flow_lpm"]} for row in rows]
+        endpoint = f"{INFLUX_HOST}/api/v2/query?{urlencode({'org': INFLUX_ORG})}"
+        request = Request(endpoint, data=query.encode("utf-8"), method="POST", headers={"Authorization": f"Token {INFLUX_TOKEN}", "Content-Type": "application/vnd.flux", "Accept": "text/csv"})
+        with urlopen(request, timeout=8) as response:
+            rows = [row for row in csv.DictReader(line for line in io.TextIOWrapper(response, encoding="utf-8") if not line.startswith("#"))]
+        return [{"site_id": site_id, "timestamp": row["_time"], "flow_lpm": float(row["_value"])} for row in rows]
     except Exception as error:
         logging.warning("InfluxDB historical query unavailable: %s", error)
         cutoff = datetime.now(UTC).timestamp() - 86_400

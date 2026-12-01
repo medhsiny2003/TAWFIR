@@ -8,17 +8,18 @@ services:
       - mosquitto_data:/mosquitto/data
 
   influxdb:
-    image: influxdb:3-core
+    image: influxdb:2.7-alpine
     ports:
-      - "8086:8181"
-    command:
-      - influxdb3
-      - serve
-      - --node-id=tawfir-local
-      - --object-store=file
-      - --data-dir=/var/lib/influxdb3/data
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_USERNAME:-tawfir}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD:-tawfir-local-password}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG:-tawfir}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-tawfir_metrics}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN:-tawfir-dev-token}
     volumes:
-      - influxdb_data:/var/lib/influxdb3
+      - influxdb_data:/var/lib/influxdb2
 
 volumes:
   mosquitto_data:

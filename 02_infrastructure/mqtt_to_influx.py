@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 from typing import Any
 
 import paho.mqtt.client as mqtt
 from dotenv import load_dotenv
-from influxdb_client_3 import InfluxDBClient3, Point
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -19,9 +19,8 @@ MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 INFLUX_HOST = os.getenv("INFLUXDB_HOST", "http://localhost:8086")
 INFLUX_TOKEN = os.getenv("INFLUXDB_TOKEN", "tawfir-dev-token")
-INFLUX_DATABASE = os.getenv("INFLUXDB_BUCKET", "tawfir_metrics")
-
-db = InfluxDBClient3(host=INFLUX_HOST, token=INFLUX_TOKEN, database=INFLUX_DATABASE)
+INFLUX_ORG = os.getenv("INFLUXDB_ORG", "tawfir")
+INFLUX_BUCKET = os.getenv("INFLUXDB_BUCKET", "tawfir_metrics")
 
 
 def parse_measurement(payload: bytes) -> dict[str, Any]:
@@ -44,15 +43,13 @@ def on_connect(client: mqtt.Client, _userdata: Any, _flags: Any, reason_code: An
 def on_message(_client: mqtt.Client, _userdata: Any, message: mqtt.MQTTMessage) -> None:
     try:
         data = parse_measurement(message.payload)
-        point = (
-            Point("water_flow")
-            .tag("site_id", data["site_id"])
-            .tag("status", data["status"])
-            .field("flow_lpm", float(data["flow_lpm"]))
-            .field("volume_liters", float(data["volume_liters"]))
-            .time(datetime.fromisoformat(data["timestamp"].replace("Z", "+00:00")))
-        )
-        db.write(record=point)
+        tags = f"site_id={data['site_id']},status={data['status']}"
+        fields = f"flow_lpm={float(data['flow_lpm'])},volume_liters={float(data['volume_liters'])}"
+        line = f"water_flow,{tags} {fields}"
+        endpoint = f"{INFLUX_HOST}/api/v2/write?{urlencode({'org': INFLUX_ORG, 'bucket': INFLUX_BUCKET, 'precision': 'ns'})}"
+        request = Request(endpoint, data=line.encode("utf-8"), method="POST", headers={"Authorization": f"Token {INFLUX_TOKEN}", "Content-Type": "text/plain; charset=utf-8"})
+        with urlopen(request, timeout=5):
+            pass
         logging.info("Stored measurement for %s", data["site_id"])
     except (ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
         logging.warning("Discarded invalid telemetry: %s", error)
