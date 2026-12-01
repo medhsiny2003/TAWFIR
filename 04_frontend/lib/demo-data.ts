@@ -8,6 +8,7 @@ type DemoProfile = {
   area: number;
   loss: number;
   hasLeak: boolean;
+  target_liters_per_person_day?: number;
 };
 
 // Representative synthetic values, sized to the enrollment figures in the project brief.
@@ -23,6 +24,20 @@ const profiles: DemoProfile[] = [
   { id: "FSJES_MOHAMMEDIA", flow: 23.96, students: 3_000, area: 20_000, loss: 4.8, hasLeak: false },
   { id: "FLSH_MOHAMMEDIA", flow: 19.79, students: 2_500, area: 20_000, loss: 3.1, hasLeak: false },
   { id: "ENCG_CASABLANCA", flow: 13.75, students: 1_800, area: 18_000, loss: 2.2, hasLeak: false },
+  { id: "FLSH_AIN_CHOCK", flow: 18.5, students: 2_200, area: 18_000, loss: 3.0, hasLeak: false },
+  { id: "FLSH_BEN_MSIK", flow: 24.2, students: 3_000, area: 22_000, loss: 3.8, hasLeak: false },
+  { id: "FSJES_AIN_SEBAA", flow: 20.5, students: 2_500, area: 20_000, loss: 4.1, hasLeak: false },
+  { id: "FS_BEN_MSIK", flow: 20.6, students: 2_500, area: 22_000, loss: 3.3, hasLeak: false },
+  { id: "FMPC", flow: 34, students: 2_800, area: 35_000, loss: 4.5, hasLeak: false },
+  { id: "FMDC", flow: 12.5, students: 1_300, area: 15_000, loss: 2.2, hasLeak: false },
+  { id: "ENSAD", flow: 6.5, students: 700, area: 10_000, loss: 2.0, hasLeak: false },
+  { id: "ENSAM", flow: 15, students: 1_500, area: 20_000, loss: 3.7, hasLeak: false },
+  { id: "CAMPUS_AIN_CHOCK", flow: 80, students: 12_200, area: 120_000, loss: 6.2, hasLeak: false },
+  { id: "CAMPUS_ANFA", flow: 46, students: 4_100, area: 60_000, loss: 5.5, hasLeak: false },
+  { id: "CAMPUS_BEN_MSIK", flow: 55, students: 5_500, area: 70_000, loss: 5.8, hasLeak: false },
+  { id: "CAMPUS_AIN_SEBAA", flow: 43, students: 4_000, area: 55_000, loss: 4.4, hasLeak: false },
+  { id: "CAMPUS_MOHAMMEDIA", flow: 74, students: 9_000, area: 100_000, loss: 5.1, hasLeak: false },
+  { id: "CITE_UNIVERSITAIRE_AIN_CHOCK", flow: 125, students: 3_000, area: 45_000, loss: 5.9, hasLeak: false, target_liters_per_person_day: 60 },
 ];
 
 export const DEMO_WATER_RATE_MAD_PER_M3 = 10;
@@ -40,6 +55,20 @@ const names: Record<string, string> = {
   FSJES_MOHAMMEDIA: "FSJES Mohammedia",
   FLSH_MOHAMMEDIA: "FLSH Mohammedia",
   ENCG_CASABLANCA: "ENCG Casablanca",
+  FLSH_AIN_CHOCK: "FLSH Aïn Chock",
+  FLSH_BEN_MSIK: "FLSH Ben M’Sik",
+  FSJES_AIN_SEBAA: "FSJES Aïn Sebaâ",
+  FS_BEN_MSIK: "Faculté des Sciences Ben M’Sik",
+  FMPC: "Faculté de Médecine et de Pharmacie",
+  FMDC: "Faculté de Médecine Dentaire",
+  ENSAD: "École Nationale d’Art et Design",
+  ENSAM: "École Nationale Supérieure des Arts et Métiers",
+  CAMPUS_AIN_CHOCK: "Campus Aïn Chock – Hay Hassani",
+  CAMPUS_ANFA: "Campus Quartier des Hôpitaux – Anfa",
+  CAMPUS_BEN_MSIK: "Campus Ben M’Sik – Moulay Rachid – Sidi Othmane",
+  CAMPUS_AIN_SEBAA: "Campus Aïn Sebaâ – Hay Mohammadi",
+  CAMPUS_MOHAMMEDIA: "Campus Mohammedia",
+  CITE_UNIVERSITAIRE_AIN_CHOCK: "Cité Universitaire Aïn Chock",
 };
 
 export const DEMO_SITES: Record<string, Site> = Object.fromEntries(
@@ -58,12 +87,14 @@ export const DEMO_HISTORY: Record<string, Site[]> = Object.fromEntries(
     const timestamp = new Date(Date.UTC(2026, 0, 1, index));
     const hour = timestamp.getHours();
     const isNight = hour >= 1 && hour < 5;
-    const normalNightFlow = 0.12 + profileIndex * 0.025;
+    const normalNightFlow = 0.12 + profileIndex * 0.014;
     const leakFlow = profile.hasLeak && isNight
       ? 3.8 + Math.sin(index * 0.8) * 0.45
       : null;
-    const daytimeShape = 1.95 + Math.sin(index * 0.62 + profileIndex) * 0.12;
-    const flow = leakFlow ?? (isNight ? normalNightFlow : profile.flow * daytimeShape);
+    const averageNightFlow = profile.hasLeak ? 3.8 : normalNightFlow;
+    const daytimeMean = Math.max(0.6, (profile.flow * 24 - averageNightFlow * 4) / 20);
+    const daytimeShape = daytimeMean * (1 + Math.sin(index * 0.62 + profileIndex) * 0.055);
+    const flow = leakFlow ?? (isNight ? normalNightFlow : daytimeShape);
     return {
       site_id: profile.id,
       timestamp: timestamp.toISOString(),
@@ -74,9 +105,10 @@ export const DEMO_HISTORY: Record<string, Site[]> = Object.fromEntries(
 );
 
 function scoreBreakdown(profile: DemoProfile, litersPerDay: number): GovernanceRow["breakdown"] {
-  // Target: 15 L per student per day; lower use scores better.
+  // School target: 15 L per person/day; the residence uses a separate occupancy target.
   const litersPerStudent = litersPerDay / profile.students;
-  const efficiency = Math.round(Math.max(0, Math.min(40, (DEMO_TARGET_LITERS_PER_STUDENT_DAY - litersPerStudent) * 8)));
+  const target = profile.target_liters_per_person_day ?? DEMO_TARGET_LITERS_PER_STUDENT_DAY;
+  const efficiency = Math.round(Math.max(0, Math.min(40, (target - litersPerStudent) * 8)));
   const leakManagement = profile.hasLeak ? 35 : 40;
   const lossControl = Math.round(Math.max(0, 20 * (1 - profile.loss / 10)));
   return { efficiency, leak_management: leakManagement, loss_control: lossControl };
@@ -93,7 +125,7 @@ export const DEMO_LEADERBOARD: GovernanceRow[] = profiles
         name: names[profile.id],
         students: profile.students,
         area_m2: profile.area,
-        expected_liters_day: profile.students * DEMO_TARGET_LITERS_PER_STUDENT_DAY,
+        expected_liters_day: profile.students * (profile.target_liters_per_person_day ?? DEMO_TARGET_LITERS_PER_STUDENT_DAY),
         estimated_liters_day: litersPerDay,
         estimated_loss_liters_day: Math.round(litersPerDay * profile.loss / 100),
         consumption_cost_mad_day: litersPerDay / 1_000 * DEMO_WATER_RATE_MAD_PER_M3,

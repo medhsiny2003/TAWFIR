@@ -11,27 +11,32 @@ import { useDemoData } from "@/hooks/useDemoData";
 import { DEMO_TARGET_LITERS_PER_STUDENT_DAY, DEMO_WATER_RATE_MAD_PER_M3 } from "@/lib/demo-data";
 
 const SCHOOLS = [
-  { id: "ENS", name: "École Normale Supérieure", logo: "/brand/ENS-Casablanca.png", students: 1_000, area: 15_000 },
-  { id: "EST_CASA", name: "EST Casablanca", logo: "/brand/OIP.webp", students: 1_500, area: 20_000 },
-  { id: "ENSEM", name: "ENSEM Casablanca", logo: "/brand/ENSEM-270x300.png", students: 1_200, area: 18_000 },
-  { id: "EHTP", name: "École Hassania des TP", logo: "/brand/OIP%20(2).webp", students: 800, area: 12_000 },
-  { id: "FS_AIN_CHOCK", name: "Faculté des Sciences Aïn Chock", logo: "/brand/uh2c.png", students: 4_000, area: 30_000 },
-  { id: "FSJES_AIN_CHOCK", name: "FSJES Aïn Chock", logo: "/brand/R.png", students: 3_500, area: 25_000 },
-  { id: "ENSET_MOHAMMEDIA", name: "ENSET Mohammedia", logo: "/brand/OIP%20(1).webp", students: 1_000, area: 12_000 },
-  { id: "FST_MOHAMMEDIA", name: "FST Mohammedia", logo: "/brand/OIP%20(3).webp", students: 2_500, area: 25_000 },
-  { id: "FSJES_MOHAMMEDIA", name: "FSJES Mohammedia", logo: "/brand/OIP%20(4).webp", students: 3_000, area: 20_000 },
-  { id: "FLSH_MOHAMMEDIA", name: "FLSH Mohammedia", logo: "/brand/OIP%20(5).webp", students: 2_500, area: 20_000 },
-  { id: "ENCG_CASABLANCA", name: "ENCG Casablanca", logo: "/brand/OIP%20(6).webp", students: 1_800, area: 18_000 },
+  { id: "ENS", kind: "Établissement", name: "École Normale Supérieure", logo: "/brand/ENS-Casablanca.png", students: 1_000, area: 15_000 },
+  { id: "EST_CASA", kind: "Établissement", name: "EST Casablanca", logo: "/brand/OIP.webp", students: 1_500, area: 20_000 },
+  { id: "ENSEM", kind: "Établissement", name: "ENSEM Casablanca", logo: "/brand/ENSEM-270x300.png", students: 1_200, area: 18_000 },
+  { id: "EHTP", kind: "Établissement", name: "École Hassania des TP", logo: "/brand/OIP%20(2).webp", students: 800, area: 12_000 },
+  { id: "FS_AIN_CHOCK", kind: "Établissement", name: "Faculté des Sciences Aïn Chock", logo: "/brand/uh2c.png", students: 4_000, area: 30_000 },
+  { id: "FSJES_AIN_CHOCK", kind: "Établissement", name: "FSJES Aïn Chock", logo: "/brand/R.png", students: 3_500, area: 25_000 },
+  { id: "ENSET_MOHAMMEDIA", kind: "Établissement", name: "ENSET Mohammedia", logo: "/brand/OIP%20(1).webp", students: 1_000, area: 12_000 },
+  { id: "FST_MOHAMMEDIA", kind: "Établissement", name: "FST Mohammedia", logo: "/brand/OIP%20(3).webp", students: 2_500, area: 25_000 },
+  { id: "FSJES_MOHAMMEDIA", kind: "Établissement", name: "FSJES Mohammedia", logo: "/brand/OIP%20(4).webp", students: 3_000, area: 20_000 },
+  { id: "FLSH_MOHAMMEDIA", kind: "Établissement", name: "FLSH Mohammedia", logo: "/brand/OIP%20(5).webp", students: 2_500, area: 20_000 },
+  { id: "ENCG_CASABLANCA", kind: "Établissement", name: "ENCG Casablanca", logo: "/brand/OIP%20(6).webp", students: 1_800, area: 18_000 },
+  { id: "FLSH_AIN_CHOCK", kind: "Établissement", name: "FLSH Aïn Chock", logo: "/brand/logo-flsh-ain-chock-casablanca-0x100.png", students: 2_200, area: 18_000 },
+  { id: "FLSH_BEN_MSIK", kind: "Établissement", name: "FLSH Ben M’Sik", logo: "/brand/uh2c.png", students: 3_000, area: 22_000 },
+  { id: "FSJES_AIN_SEBAA", kind: "Établissement", name: "FSJES Aïn Sebaâ", logo: "/brand/uh2c.png", students: 2_500, area: 20_000 },
+  { id: "FS_BEN_MSIK", kind: "Établissement", name: "Faculté des Sciences Ben M’Sik", logo: "/brand/uh2c.png", students: 2_500, area: 22_000 },
+  { id: "FMPC", kind: "Établissement", name: "Faculté de Médecine et de Pharmacie", logo: "/brand/uh2c.png", students: 2_800, area: 35_000 },
+  { id: "FMDC", kind: "Établissement", name: "Faculté de Médecine Dentaire", logo: "/brand/uh2c.png", students: 1_300, area: 15_000 },
+  { id: "ENSAD", kind: "Établissement", name: "École Nationale d’Art et Design", logo: "/brand/uh2c.png", students: 700, area: 10_000 },
+  { id: "ENSAM", kind: "Établissement", name: "École Nationale Supérieure des Arts et Métiers", logo: "/brand/uh2c.png", students: 1_500, area: 20_000 },
+  { id: "CAMPUS_AIN_CHOCK", kind: "Campus", name: "Campus Aïn Chock – Hay Hassani", logo: "/brand/uh2c.png", students: 12_200, area: 120_000 },
+  { id: "CAMPUS_ANFA", kind: "Campus", name: "Campus Quartier des Hôpitaux – Anfa", logo: "/brand/uh2c.png", students: 4_100, area: 60_000 },
+  { id: "CAMPUS_BEN_MSIK", kind: "Campus", name: "Campus Ben M’Sik – Moulay Rachid – Sidi Othmane", logo: "/brand/uh2c.png", students: 5_500, area: 70_000 },
+  { id: "CAMPUS_AIN_SEBAA", kind: "Campus", name: "Campus Aïn Sebaâ – Hay Mohammadi", logo: "/brand/uh2c.png", students: 4_000, area: 55_000 },
+  { id: "CAMPUS_MOHAMMEDIA", kind: "Campus", name: "Campus Mohammedia", logo: "/brand/uh2c.png", students: 9_000, area: 100_000 },
+  { id: "CITE_UNIVERSITAIRE_AIN_CHOCK", kind: "Résidence universitaire", name: "Cité Universitaire Aïn Chock", logo: "/brand/uh2c.png", students: 3_000, area: 45_000 },
 ] as const;
-
-const CAMPUS = [
-  { name: "Campus Aïn Chock – Hay Hassani", detail: "Périmètre principal TAWFIR", icon: "⌂" },
-  { name: "Cité Universitaire Aïn Chock", detail: "Extension résidentielle planifiée", icon: "◒" },
-  { name: "Campus Quartier des Hôpitaux – Anfa", detail: "Périmètre UH2C extensible", icon: "✚" },
-  { name: "Campus Ben M’Sik – Moulay Rachid", detail: "Périmètre UH2C extensible", icon: "◈" },
-  { name: "Campus Aïn Sebaâ – Hay Mohammadi", detail: "Périmètre UH2C extensible", icon: "⌁" },
-  { name: "Campus Mohammedia", detail: "Périmètre UH2C extensible", icon: "○" },
-];
 
 export default function TAWFIR() {
   const monitor = useDemoData();
@@ -130,11 +135,11 @@ function Home({ leaderboard, alerts, onSelect, onMonitor }: {
 
     <section className="mx-auto max-w-[1440px] px-5 py-12 sm:px-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <KpiCard icon="water" title="Consommation totale" value={`${consumptionLitersDay.toLocaleString("fr-FR")} L/j`} detail="Réseau des onze établissements" />
+        <KpiCard icon="water" title="Consommation totale" value={`${consumptionLitersDay.toLocaleString("fr-FR")} L/j`} detail={`Réseau des ${leaderboard.length} sites`} />
         <KpiCard icon="money" title="Coût de consommation" value={`${consumptionCostDay.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} MAD/j`} detail={`${(consumptionCostDay * 30).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} MAD/mois · tarif 10 MAD/m³`} />
         <KpiCard icon="alert" title="Alertes actives" value={String(alerts)} detail={alerts ? "Fuite nocturne détectée" : "Aucune anomalie détectée"} alert={alerts > 0} />
-        <KpiCard icon="score" title="Score moyen réseau" value={`${averageScore.toFixed(1)}/100`} detail="Moyenne des six fiches" />
-        <KpiCard icon="school" title="Établissements suivis" value={`${leaderboard.length}/6`} detail="Données de démonstration" />
+        <KpiCard icon="score" title="Score moyen réseau" value={`${averageScore.toFixed(1)}/100`} detail={`Moyenne des ${leaderboard.length} sites`} />
+        <KpiCard icon="school" title="Sites supervisés" value={`${leaderboard.length}/${SCHOOLS.length}`} detail="Établissements, campus et résidence" />
       </div>
       <p className="mt-3 text-xs text-slate-500">Le coût est calculé à partir du volume consommé et d’un tarif de référence modifiable ({DEMO_WATER_RATE_MAD_PER_M3} MAD/m³). Le score compare la consommation au repère de {DEMO_TARGET_LITERS_PER_STUDENT_DAY} L/étudiant/jour.</p>
 
@@ -150,18 +155,14 @@ function Home({ leaderboard, alerts, onSelect, onMonitor }: {
       <div className="mx-auto max-w-[1440px] px-5 sm:px-6">
         <p className="text-xs font-black uppercase tracking-[.18em] text-sky-600">Réseau à superviser</p>
         <h2 className="mt-3 text-3xl font-black">Établissements, campus et résidences</h2>
-        <p className="mt-3 max-w-3xl text-slate-500">Onze établissements UH2C avec leurs débits, historique, consommation, coût journalier, alertes et classement.</p>
+        <p className="mt-3 max-w-3xl text-slate-500">Les établissements universitaires et les cinq campus sont réunis dans le même réseau de supervision. Chaque fiche présente les débits, l’historique, le coût de consommation, les alertes et le classement.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SCHOOLS.map((school) => <button key={school.id} onClick={() => onSelect(school.id)} className="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-md">
             <img src={school.logo} alt={`Logo ${school.name}`} className="h-12 w-28 object-contain object-left" />
-            <h3 className="mt-5 font-bold">{school.name}</h3>
-            <p className="mt-1 text-sm text-slate-500">{school.students.toLocaleString("fr-FR")} étudiants · {school.area.toLocaleString("fr-FR")} m²</p>
+            <div className="mt-4 flex items-center justify-between gap-2"><h3 className="font-bold">{school.name}</h3><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${school.kind === "Campus" ? "bg-indigo-50 text-indigo-700" : school.kind === "Résidence universitaire" ? "bg-violet-50 text-violet-700" : "bg-sky-50 text-sky-700"}`}>{school.kind}</span></div>
+            <p className="mt-1 text-sm text-slate-500">{school.students.toLocaleString("fr-FR")} {school.kind === "Résidence universitaire" ? "résidents" : "étudiants"} · {school.area.toLocaleString("fr-FR")} m²</p>
             <p className="mt-4 text-sm font-bold text-sky-600">Ouvrir la fiche →</p>
           </button>)}
-          {CAMPUS.map((campus) => <article key={campus.name} className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5">
-            <span className="text-2xl text-sky-600">{campus.icon}</span><h3 className="mt-4 font-bold">{campus.name}</h3>
-            <p className="mt-1 text-sm text-slate-500">{campus.detail}</p><span className="mt-4 inline-block text-xs font-bold text-sky-600">Périmètre d’extension</span>
-          </article>)}
         </div>
       </div>
     </section>
@@ -220,12 +221,12 @@ function Monitor({ monitor, selected, menu, setMenu, rangeHours, setRangeHours, 
   />)}</div>;
 
   return <div className="mx-auto grid max-w-[1440px] gap-7 p-4 lg:grid-cols-[310px_minmax(0,1fr)] lg:p-8">
-    <aside className="hidden lg:block"><p className="mb-3 text-xs font-bold uppercase tracking-wider text-sky-600">Établissements suivis</p>{siteCards}</aside>
+    <aside className="hidden lg:block"><p className="mb-3 text-xs font-bold uppercase tracking-wider text-sky-600">Sites supervisés</p>{siteCards}</aside>
     <section className="min-w-0">
-      <button onClick={() => setMenu(!menu)} aria-expanded={menu} className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold lg:hidden">☰ Choisir un établissement</button>
+      <button onClick={() => setMenu(!menu)} aria-expanded={menu} className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold lg:hidden">☰ Choisir un site</button>
       {menu && <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl lg:hidden">{siteCards}</div>}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-xs font-black uppercase tracking-[.18em] text-sky-600">Fiche de supervision</p><h1 className="mt-2 text-3xl font-black">{school.name}</h1><p className="mt-2 text-sm text-slate-500">{school.students.toLocaleString("fr-FR")} étudiants · {school.area.toLocaleString("fr-FR")} m²</p></div>
+        <div><p className="text-xs font-black uppercase tracking-[.18em] text-sky-600">Fiche de supervision</p><h1 className="mt-2 text-3xl font-black">{school.name}</h1><p className="mt-2 text-sm text-slate-500">{school.students.toLocaleString("fr-FR")} {school.kind === "Résidence universitaire" ? "résidents" : "étudiants"} · {school.area.toLocaleString("fr-FR")} m²</p></div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <button onClick={exportCsv} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><Download className="h-4 w-4" aria-hidden="true" />Exporter CSV</button>
           <button onClick={() => void monitor.testHistorical(selected)} disabled={monitor.testing === selected} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1890FF] px-5 py-3 font-bold text-white shadow-md transition hover:bg-blue-700 disabled:opacity-60">

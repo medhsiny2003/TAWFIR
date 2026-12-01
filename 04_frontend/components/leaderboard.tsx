@@ -22,7 +22,7 @@ export function Leaderboard({ rows, onSelect }: { rows: GovernanceRow[]; onSelec
   return <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
     <div className="flex flex-wrap items-end justify-between gap-2">
       <div><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-600">Gouvernance de l’eau</p><h2 className="mt-2 text-2xl font-bold">Classement durabilité</h2></div>
-      <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600">Score /100 · {rows.length} établissements</span>
+      <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600">Score /100 · {rows.length} sites</span>
     </div>
     <div className="mt-7 grid items-end gap-3 md:grid-cols-3">
       {podium.map((row, index) => <button key={row.site_id} onClick={() => onSelect(row.site_id)} className={`rounded-2xl border p-4 text-left transition hover:-translate-y-1 hover:shadow-md ${podiumColor[index]} ${index === 1 ? "md:min-h-52" : "md:min-h-44"}`}>
