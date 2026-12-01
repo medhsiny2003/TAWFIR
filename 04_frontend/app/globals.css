@@ -3,7 +3,9 @@
 @tailwind utilities;
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #0d1117; color: #e6edf3; font-family: var(--font-inter), Arial, sans-serif; }
+body { margin: 0; background: #07111b; color: #e6edf3; font-family: var(--font-inter), Arial, sans-serif; }
 .technical { font-family: var(--font-mono), monospace; }
 @keyframes pulse-alert { 50% { opacity: .35; box-shadow: 0 0 18px #f85149; } }
 .pulse-alert { animation: pulse-alert 1s ease-in-out infinite; }
+.glass-card { border: 1px solid rgba(255,255,255,.08); background: linear-gradient(135deg, rgba(21,38,54,.88), rgba(12,25,37,.72)); box-shadow: 0 18px 50px rgba(0,0,0,.16); }
+.eyebrow { color: #7dd3fc; font-family: var(--font-mono), monospace; font-size: 10px; font-weight: 700; letter-spacing: .17em; }
