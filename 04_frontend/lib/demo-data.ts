@@ -18,6 +18,11 @@ const profiles: DemoProfile[] = [
   { id: "EHTP", flow: 6.31, students: 800, area: 12_000, loss: 1.2, hasLeak: false },
   { id: "FS_AIN_CHOCK", flow: 31.74, students: 4_000, area: 30_000, loss: 8.6, hasLeak: true },
   { id: "FSJES_AIN_CHOCK", flow: 27.2, students: 3_500, area: 25_000, loss: 6.4, hasLeak: false },
+  { id: "ENSET_MOHAMMEDIA", flow: 8.2, students: 1_000, area: 12_000, loss: 2.6, hasLeak: false },
+  { id: "FST_MOHAMMEDIA", flow: 20.66, students: 2_500, area: 25_000, loss: 3.4, hasLeak: false },
+  { id: "FSJES_MOHAMMEDIA", flow: 23.96, students: 3_000, area: 20_000, loss: 4.8, hasLeak: false },
+  { id: "FLSH_MOHAMMEDIA", flow: 19.79, students: 2_500, area: 20_000, loss: 3.1, hasLeak: false },
+  { id: "ENCG_CASABLANCA", flow: 13.75, students: 1_800, area: 18_000, loss: 2.2, hasLeak: false },
 ];
 
 export const DEMO_WATER_RATE_MAD_PER_M3 = 10;
@@ -30,6 +35,11 @@ const names: Record<string, string> = {
   EHTP: "École Hassania des Travaux Publics",
   FS_AIN_CHOCK: "Faculté des Sciences Aïn Chock",
   FSJES_AIN_CHOCK: "FSJES Aïn Chock",
+  ENSET_MOHAMMEDIA: "ENSET Mohammedia",
+  FST_MOHAMMEDIA: "FST Mohammedia",
+  FSJES_MOHAMMEDIA: "FSJES Mohammedia",
+  FLSH_MOHAMMEDIA: "FLSH Mohammedia",
+  ENCG_CASABLANCA: "ENCG Casablanca",
 };
 
 export const DEMO_SITES: Record<string, Site> = Object.fromEntries(
@@ -86,7 +96,7 @@ export const DEMO_LEADERBOARD: GovernanceRow[] = profiles
         expected_liters_day: profile.students * DEMO_TARGET_LITERS_PER_STUDENT_DAY,
         estimated_liters_day: litersPerDay,
         estimated_loss_liters_day: Math.round(litersPerDay * profile.loss / 100),
-        potential_savings_mad_day: Math.round(litersPerDay * profile.loss / 100) / 1_000 * DEMO_WATER_RATE_MAD_PER_M3,
+        consumption_cost_mad_day: litersPerDay / 1_000 * DEMO_WATER_RATE_MAD_PER_M3,
         loss_rate: profile.loss,
         open_alerts: profile.hasLeak ? 1 : 0,
         score: breakdown.efficiency + breakdown.leak_management + breakdown.loss_control,
@@ -104,7 +114,7 @@ export function demoHistorical(siteId: string): HistoricalResult {
     .map((point) => ({
       id: `demo-${siteId}-${point.timestamp}`,
       site_id: siteId,
-      type: "Débit nocturne supérieur au seuil · simulation",
+      type: "Débit nocturne supérieur au seuil",
       flow_lpm: point.flow_lpm,
       timestamp: point.timestamp ?? new Date().toISOString(),
     }));

@@ -34,7 +34,7 @@ const DEMO_ALERTS: Alert[] = Object.values(DEMO_SITES)
     return {
       id: `demo-alert-${site.site_id}`,
       site_id: site.site_id,
-      type: "Débit nocturne inhabituel · scénario simulé",
+    type: "Débit nocturne inhabituel",
       flow_lpm: anomaly?.flow_lpm ?? site.flow_lpm,
       timestamp: anomaly?.timestamp ?? new Date(Date.UTC(2026, 0, 1, 3)).toISOString(),
     };
