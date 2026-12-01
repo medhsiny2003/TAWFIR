@@ -1,5 +1,10 @@
 @echo off
 setlocal EnableExtensions
+if /I not "%~1"=="--console" (
+  start "TAWFIR - Lancement" cmd /k ""%~f0" --console"
+  exit /b
+)
+shift
 title TAWFIR - Lanceur complet
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
@@ -12,8 +17,14 @@ echo.
 
 where docker >nul 2>&1
 if errorlevel 1 (
-  echo [ERREUR] Docker Desktop n'est pas installe ou n'est pas demarre.
-  echo Installez/demarrez Docker Desktop, puis relancez ce fichier.
+  if exist "%ProgramFiles%\Docker\Docker\Docker Desktop.exe" (
+    echo [INFO] Demarrage de Docker Desktop...
+    start "Docker Desktop" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
+    echo Attente de Docker Desktop. Relancez ce fichier dans une minute si necessaire.
+  ) else (
+    echo [ERREUR] Docker Desktop n'est pas installe.
+    echo Installez Docker Desktop puis relancez ce fichier.
+  )
   pause
   exit /b 1
 )
