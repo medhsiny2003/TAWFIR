@@ -73,10 +73,10 @@ if not exist "04_frontend\node_modules" (
 echo Attente du broker MQTT...
 timeout /t 6 /nobreak >nul
 echo [5/5] Ouverture des services dans de nouvelles fenetres...
-start "TAWFIR - MQTT vers InfluxDB" cmd.exe /k "cd /d ""%ROOT%"" ^&^& python 02_infrastructure\mqtt_to_influx.py"
-start "TAWFIR - API FastAPI et IA" cmd.exe /k "cd /d ""%ROOT%\03_backend"" ^&^& python -m uvicorn main:app --host 0.0.0.0 --port 8000"
-start "TAWFIR - Simulateur fuite ENS" cmd.exe /k "cd /d ""%ROOT%"" ^&^& python 01_simulator\simulator.py --leak-site ENS"
-start "TAWFIR - Frontend local" cmd.exe /k "cd /d ""%ROOT%\04_frontend"" ^&^& npm run dev"
+start "TAWFIR - MQTT vers InfluxDB" /D "%ROOT%" cmd.exe /k "python 02_infrastructure\mqtt_to_influx.py"
+start "TAWFIR - API FastAPI et IA" /D "%ROOT%03_backend" cmd.exe /k "python -m uvicorn main:app --host 0.0.0.0 --port 8000"
+start "TAWFIR - Simulateur fuite ENS" /D "%ROOT%" cmd.exe /k "python 01_simulator\simulator.py --leak-site ENS"
+start "TAWFIR - Frontend local" /D "%ROOT%04_frontend" cmd.exe /k "npm run dev"
 
 where ngrok >nul 2>&1
 if not errorlevel 1 (
