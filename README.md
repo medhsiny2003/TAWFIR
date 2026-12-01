@@ -1,27 +1,36 @@
-# TAWFIR — Water Intelligence
+# TAWFIR — Supervision intelligente de l’eau
 
-Plateforme IA-IoT de détection prédictive des fuites d'eau, conçue pour les six établissements de l'Université Hassan II à Aïn Chock.
+Architecture hybride : le PC local exécute MQTT, InfluxDB, l’IA et FastAPI. Le dashboard Next.js est déployé sur Vercel et dialogue avec l’API locale au travers d’un tunnel HTTPS Ngrok.
 
-## Architecture
+## Démarrage local
 
-`Simulateur/ESP32 → MQTT → InfluxDB + FastAPI → SSE → Next.js`
+1. Copier `.env.example` en `.env`, puis démarrer Mosquitto et InfluxDB : `docker compose up -d`.
+2. Installer et démarrer le pont : `pip install -r 02_infrastructure/requirements.txt` puis `python 02_infrastructure/mqtt_to_influx.py`.
+3. Installer les dépendances, entraîner les modèles, puis démarrer FastAPI :
 
-Le navigateur n'accède jamais directement à MQTT ou InfluxDB. Les alertes combinent une règle métier nocturne (01:00–05:00 UTC, débit supérieur à 0,5 L/min) et un modèle Isolation Forest par site.
+   ```bash
+   pip install -r 03_backend/requirements.txt
+   python 03_backend/train_ai.py
+   cd 03_backend
+   uvicorn main:app --host 0.0.0.0 --port 8000
+   ```
 
-## Test complet
+4. Dans un nouveau terminal, exposer l’API locale : `ngrok http 8000`.
+5. Copier l’URL HTTPS Ngrok, par exemple `https://abc123.ngrok-free.app`.
 
-1. Copier `.env.example` vers `.env`, puis lancer `docker compose up -d`.
-2. Installer les dépendances du pont : `pip install -r 02_infrastructure/requirements.txt`, puis `python 02_infrastructure/mqtt_to_influx.py`.
-3. Installer les dépendances backend : `pip install -r 03_backend/requirements.txt`, entraîner les modèles avec `python 03_backend/train_ai.py`, puis lancer `python 03_backend/main.py`.
-4. Installer les dépendances du simulateur : `pip install -r 01_simulator/requirements.txt`, puis lancer `python 01_simulator/simulator.py --leak-site ENS`.
-5. Dans un autre terminal : `cd 04_frontend`, `npm install`, puis `npm run dev`.
-6. Ouvrir `http://localhost:3000`. La carte ENS passe au rouge lorsqu'une fuite est détectée, une alerte est ajoutée au flux et le graphique affiche le débit reçu.
+## Vercel
 
-> Pour déclencher exactement la règle « Fuite Nocturne », exécuter le simulateur entre 01:00 et 05:00 UTC. En dehors de ce créneau, une fuite est évaluée par le modèle d'IA.
+Dans les variables d’environnement du projet Vercel, créer :
 
-## Modules
+```text
+NEXT_PUBLIC_API_URL=https://abc123.ngrok-free.app
+```
 
-- `01_simulator` — jumeau numérique MQTT, remplaçable par les ESP32 sans changement dans les couches supérieures.
-- `02_infrastructure` — Mosquitto, InfluxDB et pont de persistance.
-- `03_backend` — FastAPI, moteur de détection hybride et SSE.
-- `04_frontend` — interface Next.js 15 à thème Dark Professional.
+Redéployer le frontend. Il utilise cette variable pour tous les appels `fetch` et SSE (`EventSource`). Pour le développement local, créer `04_frontend/.env.local` avec la même variable, puis lancer `npm install && npm run dev` depuis `04_frontend`.
+
+## Supervision
+
+- Le bouton **Test instantané 24 h** de chaque établissement interroge InfluxDB, repasse les mesures dans les règles nocturnes et Isolation Forest, puis affiche le résultat.
+- `GET /api/test-historical/{site_id}` retourne les anomalies détectées pour les 24 dernières heures.
+- Le flux `GET /api/stream` en SSE se désabonne correctement lorsqu’un navigateur se déconnecte.
+- Le dashboard ne contacte jamais MQTT ni InfluxDB directement.

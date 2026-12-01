@@ -16,9 +16,10 @@ import joblib
 import numpy as np
 import paho.mqtt.client as mqtt
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from influxdb_client_3 import InfluxDBClient3
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -26,6 +27,9 @@ SITES = ("ENS", "EST_CASA", "ENSEM", "EHTP", "FS_AIN_CHOCK", "FSJES_AIN_CHOCK")
 MODELS_DIR = Path(__file__).with_name("models")
 MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
+INFLUX_HOST = os.getenv("INFLUXDB_HOST", "http://localhost:8086")
+INFLUX_TOKEN = os.getenv("INFLUXDB_TOKEN", "tawfir-dev-token")
+INFLUX_DATABASE = os.getenv("INFLUXDB_BUCKET", "tawfir_metrics")
 
 
 class TelemetryService:
@@ -36,6 +40,7 @@ class TelemetryService:
         self.subscribers: set[asyncio.Queue[dict[str, Any]]] = set()
         self.loop: asyncio.AbstractEventLoop | None = None
         self.client: mqtt.Client | None = None
+        self.recent_measurements: dict[str, deque[dict[str, Any]]] = {site: deque(maxlen=10_000) for site in SITES}
 
     def load_models(self) -> None:
         self.models = {path.stem: joblib.load(path) for path in MODELS_DIR.glob("*.joblib")}
@@ -90,6 +95,7 @@ class TelemetryService:
                 alert_type = "Anomalie IA"
         state = {**measurement, "flow_lpm": flow, "status": "alert" if alert_type else "normal", "anomaly_score": score}
         self.sites[site_id] = state
+        self.recent_measurements[site_id].append({**measurement, "flow_lpm": flow})
         self.broadcast({"type": "telemetry", "data": state})
         if alert_type:
             alert = {"id": f"{site_id}-{observed_at.timestamp()}", "site_id": site_id, "type": alert_type, "flow_lpm": flow, "timestamp": observed_at.isoformat().replace("+00:00", "Z"), "score": score}
@@ -101,6 +107,25 @@ class TelemetryService:
             if queue.full():
                 continue
             queue.put_nowait(event)
+
+    def analyse(self, site_id: str, measurement: dict[str, Any]) -> dict[str, Any] | None:
+        """Apply the same hybrid rules used for real-time telemetry."""
+        try:
+            flow = float(measurement["flow_lpm"])
+            observed_at = datetime.fromisoformat(str(measurement["timestamp"]).replace("Z", "+00:00"))
+        except (KeyError, TypeError, ValueError):
+            return None
+        if 1 <= observed_at.astimezone(UTC).hour < 5 and flow > 0.5:
+            reason, score = "Fuite Nocturne", None
+        elif model := self.models.get(site_id):
+            row = np.array([[flow]])
+            score = float(-model.score_samples(row)[0])
+            if int(model.predict(row)[0]) != -1:
+                return None
+            reason = "Anomalie IA"
+        else:
+            return None
+        return {"site_id": site_id, "type": reason, "flow_lpm": flow, "timestamp": observed_at.isoformat().replace("+00:00", "Z"), "score": score}
 
 
 service = TelemetryService()
@@ -114,7 +139,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="TAWFIR API", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:3000").split(","), allow_methods=["GET"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 
 
 @app.get("/api/sites")
@@ -127,8 +152,31 @@ def get_alerts() -> list[dict[str, Any]]:
     return list(service.alerts)
 
 
+def historical_measurements(site_id: str) -> list[dict[str, Any]]:
+    """Read 24-hour telemetry from InfluxDB, falling back to local process memory."""
+    query = f'''SELECT time, flow_lpm FROM water_flow WHERE site_id = '{site_id}' AND time >= now() - INTERVAL '24 hours' ORDER BY time ASC'''
+    try:
+        client = InfluxDBClient3(host=INFLUX_HOST, token=INFLUX_TOKEN, database=INFLUX_DATABASE)
+        table = client.query(query=query, language="sql")
+        rows = table.to_pylist() if hasattr(table, "to_pylist") else []
+        return [{"site_id": site_id, "timestamp": str(row["time"]), "flow_lpm": row["flow_lpm"]} for row in rows]
+    except Exception as error:
+        logging.warning("InfluxDB historical query unavailable: %s", error)
+        cutoff = datetime.now(UTC).timestamp() - 86_400
+        return [row for row in service.recent_measurements[site_id] if datetime.fromisoformat(str(row["timestamp"]).replace("Z", "+00:00")).timestamp() >= cutoff]
+
+
+@app.get("/api/test-historical/{site_id}")
+def test_historical(site_id: str) -> dict[str, Any]:
+    if site_id not in SITES:
+        raise HTTPException(status_code=404, detail="Unknown site")
+    observations = historical_measurements(site_id)
+    anomalies = [result for row in observations if (result := service.analyse(site_id, row))]
+    return {"site_id": site_id, "period_hours": 24, "samples_analysed": len(observations), "anomalies": anomalies, "status": "anomaly_detected" if anomalies else "clear"}
+
+
 @app.get("/api/stream")
-async def stream() -> StreamingResponse:
+async def stream(request: Request) -> StreamingResponse:
     queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=100)
     service.subscribers.add(queue)
 
@@ -136,6 +184,8 @@ async def stream() -> StreamingResponse:
         try:
             yield f"data: {json.dumps({'type': 'snapshot', 'data': list(service.sites.values())})}\\n\\n"
             while True:
+                if await request.is_disconnected():
+                    break
                 try:
                     event = await asyncio.wait_for(queue.get(), timeout=20)
                     yield f"data: {json.dumps(event)}\\n\\n"
